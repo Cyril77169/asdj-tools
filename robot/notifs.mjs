@@ -102,9 +102,21 @@ async function main() {
   const REF = process.env.SUPABASE_REF, TOKEN = process.env.SUPABASE_ACCESS_TOKEN, PRIV = process.env.VAPID_PRIVATE, TEST = process.env.NOTIF_TEST === "1";
   if (!TOKEN || !REF) throw new Error("SUPABASE_ACCESS_TOKEN manquant");
   if (!PRIV) { console.log("Clé VAPID_PRIVATE pas encore rangée dans les Secrets : rien à envoyer."); return; }
+  // Supabase a parfois un hoquet passager (502, 503, 429, coupure réseau) : on réessaie jusqu'à 5 fois (≈ 4 min) avant d'abandonner
   const sql = async q => {
-    const r = await fetch(`https://api.supabase.com/v1/projects/${REF}/database/query`, { method: "POST", headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify({ query: q }) });
-    const t = await r.text(); if (!r.ok) throw new Error(`Base : HTTP ${r.status} ${t.slice(0, 300)}`); return JSON.parse(t);
+    const attentes = [15, 30, 60, 120];
+    for (let essai = 0; ; essai++) {
+      let r, t;
+      try {
+        r = await fetch(`https://api.supabase.com/v1/projects/${REF}/database/query`, { method: "POST", headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify({ query: q }) });
+        t = await r.text();
+      } catch (e) { r = null; t = String(e && e.message || e); }
+      if (r && r.ok) return JSON.parse(t);
+      const passager = !r || r.status >= 500 || r.status === 429;
+      if (!passager || essai >= attentes.length) throw new Error(`Base : ${r ? "HTTP " + r.status : "réseau"} ${t.slice(0, 300)}`);
+      console.log(`Base indisponible (${r ? "HTTP " + r.status : "réseau"}), nouvel essai dans ${attentes[essai]} s…`);
+      await new Promise(ok => setTimeout(ok, attentes[essai] * 1000));
+    }
   };
   const q = s => `'${String(s).replace(/'/g, "''")}'`;
   // clé publique calculée à partir de la clé secrète, rangée dans la base pour que l'appli puisse s'abonner
