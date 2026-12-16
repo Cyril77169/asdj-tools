@@ -1,7 +1,7 @@
 /* ASDJ - Tools : suivi du matériel par famille et par équipe.
    Données partagées entre les comptes connectés (Supabase), copie locale + file d'attente pour le hors ligne. */
 "use strict";
-const APP_V = 20;   // à augmenter à chaque version (avec version.json, ?v=N et le cache de sw.js)
+const APP_V = 22;   // à augmenter à chaque version (avec version.json, ?v=N et le cache de sw.js)
 const CFG = window.APP_CONFIG;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -120,7 +120,7 @@ let PAUSE = "";      // frein : heure de fin de pause (équipier)
 const isChef = () => ROLE === "chef";
 const isAssist = () => ROLE === "assistante";
 const voitTenues = () => isChef() || isAssist();   // tenues : chefs + Assistante
-const ROLE_NOM = r => r === "chef" ? "Chef" : r === "assistante" ? "Assistante" : "Équipier";
+const ROLE_NOM = r => r === "chef" ? "Chef" : r === "assistante" ? "Assistant(e)" : "Équipier";
 const ROLE_CL = r => r === "chef" ? "chef" : r === "assistante" ? "as" : "eq";
 try {
   const c = JSON.parse(localStorage.getItem(LS_CACHE) || "null");
@@ -763,7 +763,7 @@ function viewMachine(id) {
   </main>
   <div class="savebar ${dirty ? "" : "hidden"}" id="savebar"><span>Modifications non enregistrées</span><button class="btn light" data-act="draft-cancel">Annuler</button><button class="btn" data-act="draft-save">💾 Enregistrer</button></div>`;
 }
-const CHAMPS = { ct_rdv: "Rendez-vous CT", ct_lieu: "Centre de contrôle (CT)", pol_rdv: "Rendez-vous pollution", pol_lieu: "Centre de contrôle (pollution)", rev_mode: "Choix pour la révision", rev_cible_km: "Révision prévue à (km)", rev_rdv: "Rendez-vous révision", rev_garage: "Garage révision", rev_choix: "Choix fait par", ct_avant: "Prochain CT avant le", pol_avant: "Pollution avant le", rev_avant: "Révision avant le", mise_circulation: "Mise en circulation", plaque: "Plaque", type_vehicule: "Type de véhicule", km: "Kilométrage", km_le: "Kilométrage relevé le", ct_le: "Contrôle technique fait le", ct_mois: "Délai du CT", pol_le: "Contrôle pollution fait le", pol_mois: "Délai pollution", rev_le: "Révision faite le", rev_km: "Km à la révision", rev_mois: "Délai révision", probleme_type: "Genre de problème", creation: "Ajout", _num: "Numéro", numero: "Numéro", pret_a: "Prêtée à", pret_le: "Prêtée le", depose_par: "Déposée par", depose_le: "Déposée le", recupere_par: "Récupérée par", recupere_le: "Récupérée le", photo: "Photo", statut: "État", lieu: "Lieu", reparateur: "Réparateur", depuis: "Depuis", motif: "Pourquoi", equipe: "Équipe", controle: "Contrôle", modele: "Modèle", notes: "Notes", actif: "Dans le parc", affectation: "Affectation", famille: "Type" };
+const CHAMPS = { hauteur: "Hauteur du véhicule", pneus: "Taille des pneus", ct_rdv: "Rendez-vous CT", ct_lieu: "Centre de contrôle (CT)", pol_rdv: "Rendez-vous pollution", pol_lieu: "Centre de contrôle (pollution)", rev_mode: "Choix pour la révision", rev_cible_km: "Révision prévue à (km)", rev_rdv: "Rendez-vous révision", rev_garage: "Garage révision", rev_choix: "Choix fait par", ct_avant: "Prochain CT avant le", pol_avant: "Pollution avant le", rev_avant: "Révision avant le", mise_circulation: "Mise en circulation", plaque: "Plaque", type_vehicule: "Type de véhicule", km: "Kilométrage", km_le: "Kilométrage relevé le", ct_le: "Contrôle technique fait le", ct_mois: "Délai du CT", pol_le: "Contrôle pollution fait le", pol_mois: "Délai pollution", rev_le: "Révision faite le", rev_km: "Km à la révision", rev_mois: "Délai révision", probleme_type: "Genre de problème", creation: "Ajout", _num: "Numéro", numero: "Numéro", pret_a: "Prêtée à", pret_le: "Prêtée le", depose_par: "Déposée par", depose_le: "Déposée le", recupere_par: "Récupérée par", recupere_le: "Récupérée le", photo: "Photo", statut: "État", lieu: "Lieu", reparateur: "Réparateur", depuis: "Depuis", motif: "Pourquoi", equipe: "Équipe", controle: "Contrôle", modele: "Modèle", notes: "Notes", actif: "Dans le parc", affectation: "Affectation", famille: "Type" };
 function histVal(c, v, veh) {
   if (v == null || v === "") return "—";
   if (c === "statut") return veh ? (VST[v] ? VST[v].nom : v) : ST[v] ? ST[v].nom : (VST[v] ? VST[v].nom : v);
@@ -941,7 +941,7 @@ function viewAcces() {
   if (!isChef()) return viewHome();
   return header("Accès à l'appli", "Cyril et Nico seulement") + `<main><div class="sect"><h3>Comptes</h3><div id="acc-list">${ACC ? accHTML() : `<p class="muted">Chargement…</p>`}</div></div>
     <div class="sect"><p class="muted" style="margin:0">Couper l'accès déconnecte la personne à la prochaine ouverture de l'appli. Rien n'est effacé, et on peut lui rendre l'accès.</p>
-    <p class="muted" style="margin:8px 0 0">Un nouveau compte apparaît ici après sa première connexion, en Équipier. Touche ⋯ pour le passer <b>Assistante</b> (équipier + tenues).</p></div></main>`;
+    <p class="muted" style="margin:8px 0 0">Un nouveau compte apparaît ici après sa première connexion, en Équipier. Touche ⋯ pour le passer <b>Assistant(e)</b> (équipier + tenues).</p></div></main>`;
 }
 function accHTML() {
   if (!ACC.length) return `<p class="muted">Aucun compte.</p>`;
@@ -966,7 +966,7 @@ function askAcces(uid, action) {
   const T = {
     couper: { t: `Couper l'accès ${deNom(m.nom)} ?`, h: `Es-tu sûr de vouloir couper l'accès ${esc(deNom(m.nom))} ? ${esc(m.nom)} ne pourra plus rien voir ni modifier. Ses modifs passées restent dans l'historique.</p><p class="muted">Tu pourras lui rendre l'accès quand tu veux.`, ok: "Oui, couper", c: "#c62828" },
     rendre: { t: `Rendre l'accès à ${m.nom} ?`, h: `${esc(m.nom)} pourra de nouveau utiliser l'appli, en ${ROLE_NOM(m.role)}.`, ok: "Oui, rendre l'accès" },
-    assistante: { t: `Passer ${m.nom} Assistante ?`, h: `${esc(m.nom)} gardera les droits d'un équipier (rien supprimer, pas d'annulation, pas d'accès aux comptes), et aura en plus les <b>tenues</b> complètes : voir, ajouter le personnel, noter les tailles.`, ok: "Oui, passer Assistante" },
+    assistante: { t: `Passer ${m.nom} Assistant(e) ?`, h: `${esc(m.nom)} gardera les droits d'un équipier (rien supprimer, pas d'annulation, pas d'accès aux comptes), et aura en plus les <b>tenues</b> complètes : voir, ajouter le personnel, noter les tailles.`, ok: "Oui, passer Assistant(e)" },
     equipier: { t: `Repasser ${m.nom} Équipier ?`, h: `${esc(m.nom)} ne verra plus les tenues. Le reste ne change pas.`, ok: "Oui, repasser Équipier" },
     lever_pause: { t: `Lever la pause ${deNom(m.nom)} ?`, h: `Ses modifs en attente partiront tout de suite, et le compteur repart de zéro.`, ok: "Oui, lever la pause" },
   }[action];
@@ -1030,7 +1030,7 @@ function vcardHTML(m) {
     + (vide.length ? `<span class="due vide">📅 À remplir : ${vide.map(court).join(", ")}</span>` : "")
     || `<span class="due ok">Tout est à jour</span>`;
   return `<a class="vcard ${m.actif === false ? "off" : ""}" href="#/machine/${encodeURIComponent(m.id)}" style="--c:${vsc(st)}"><span class="vi">${vehIcon(m)}</span>
-    <span class="vt">${plaqueHTML(m)}<small><b>${esc(m.modele || "")}</b> · ${esc(teamLabel(m.equipe))}</small><span class="dues">${dues}</span></span><span class="pill">${esc(VST[st].nom)}</span></a>`;
+    <span class="vt">${plaqueHTML(m)}<small><b>${esc(m.modele || "")}</b> · ${esc(teamLabel(m.equipe))}</small><span class="dues">${dues}</span></span><span class="vright">${m.hauteur ? `<span class="vd" title="Hauteur du véhicule">↕ ${esc(m.hauteur)}</span>` : ""}<span class="pill">${esc(VST[st].nom)}</span>${m.pneus ? `<span class="vd" title="Taille des pneus">◎ ${esc(m.pneus)}</span>` : ""}</span></a>`;
 }
 function viewVehicules() {
   const all = vehicules().sort((a, b) => vprio(a) - vprio(b) || natural(a.modele || "", b.modele || ""));
@@ -1070,7 +1070,7 @@ function viewVehicule(m) {
     ${otherDraft ? `<a class="draftwarn" href="#/machine/${encodeURIComponent(DRAFT.id)}">⚠️ Corrections non enregistrées sur <b>${esc(disp(otherDraft))}</b> : touche ici pour les valider.</a>` : ""}
     <div class="hero" style="--c:${vsc(st)}"><span class="fam">${vehIcon(m)}</span>
       <div class="id">${plaqueHTML(m, true)}</div><div class="mod" style="margin-top:8px">${esc(m.modele || "")}${m.type_vehicule ? ` · ${esc(VTYPES[m.type_vehicule] || m.type_vehicule)}` : ""}</div>
-      <div class="st">${esc(VST[st].nom)}</div><div class="since">${esc(m.lieu === "reparateur" ? `Au garage${m.reparateur ? ` : ${m.reparateur}` : ""}` : teamLabel(m.equipe))}${m.depuis ? ` · ${esc(sinceTxt(m.depuis))}` : ""}</div>
+      <div class="strow"><div class="st">${esc(VST[st].nom)}</div>${m.hauteur || m.pneus ? `<div class="hdim"><small>Dimensions</small>${m.hauteur ? `<span>↕ ${esc(m.hauteur)}</span>` : ""}${m.pneus ? `<span>◎ ${esc(m.pneus)}</span>` : ""}</div>` : ""}</div><div class="since">${esc(m.lieu === "reparateur" ? `Au garage${m.reparateur ? ` : ${m.reparateur}` : ""}` : teamLabel(m.equipe))}${m.depuis ? ` · ${esc(sinceTxt(m.depuis))}` : ""}</div>
       ${m.motif && ["probleme", "reparation", "hs", "revision"].includes(st) ? `<div class="since">${m.probleme_type && st === "probleme" ? `${esc(m.probleme_type)} : ` : ""}« ${esc(m.motif)} »</div>` : ""}</div>
 
     <div class="sect"><h3>Échéances</h3><div class="ech">${ech.map(echRow).join("") || `<p class="muted">Aucune échéance suivie.</p>`}</div></div>
@@ -1093,6 +1093,7 @@ function viewVehicule(m) {
       ${inp("plaque", "Plaque d'immatriculation", "text", "AB-123-CD", "", !isChef())}
       ${inp("modele", "Modèle")}
       ${sel("type_vehicule", "Type de véhicule", [["utilitaire", VTYPES.utilitaire], ["voiture", VTYPES.voiture]])}
+      <div class="two"><div>${inp("hauteur", "Hauteur du véhicule", "text", "ex. 2,10 m")}</div><div>${inp("pneus", "Taille des pneus", "text", "ex. 215/65 R16")}</div></div>
       <label class="f" for="f-equipe">Équipe</label><select class="inp" id="f-equipe" data-field="equipe">${teamOpts}</select>
       <div class="two"><div>${sel("ct_mois", "CT tous les", [["24", "2 ans"], ["12", "1 an"]])}</div><div>${sel("pol_mois", "Pollution tous les", [["", "Non concerné"], ["12", "1 an"]])}</div></div>
       ${sel("rev_mois", "Révision tous les", [["12", "1 an"], ["6", "6 mois"], ["24", "2 ans"]])}
@@ -1708,7 +1709,7 @@ document.addEventListener("click", async e => {
     if (k === "all") { const f = actFilter(); menu = `<button data-act="undo-all">↩️ Tout annuler (${esc(f.par ? nomDe(f.par) : "tout le monde")}, ${esc(f.label)})</button>`; }
     if (k === "acc") menu = (t.dataset.actif === "1" ? `<button data-act="acc" data-a="couper" data-uid="${esc(t.dataset.uid)}">⛔ Couper l'accès</button>` : `<button class="n" data-act="acc" data-a="rendre" data-uid="${esc(t.dataset.uid)}">✅ Rendre l'accès</button>`)
       + (t.dataset.pause ? `<button class="n" data-act="acc" data-a="lever_pause" data-uid="${esc(t.dataset.uid)}">▶️ Lever la pause</button>` : "")
-      + (t.dataset.role === "assistante" ? `<button class="n" data-act="acc" data-a="equipier" data-uid="${esc(t.dataset.uid)}">👷 Repasser Équipier</button>` : `<button class="n" data-act="acc" data-a="assistante" data-uid="${esc(t.dataset.uid)}">🗂️ Passer Assistante</button>`);
+      + (t.dataset.role === "assistante" ? `<button class="n" data-act="acc" data-a="equipier" data-uid="${esc(t.dataset.uid)}">👷 Repasser Équipier</button>` : `<button class="n" data-act="acc" data-a="assistante" data-uid="${esc(t.dataset.uid)}">🗂️ Passer Assistant(e)</button>`);
     t.classList.add("on"); const pop = document.createElement("div"); pop.className = "pop"; pop.innerHTML = menu; t.parentNode.appendChild(pop);
     return;
   }
